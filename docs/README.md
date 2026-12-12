@@ -19,7 +19,15 @@ Portal de origem: <https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica
 |---|---|---|
 | `1.00/` | Leiaute original (jul/2022 a 28/09/2025) | legado |
 | `1.01/` | `nfse-esquemas_xsd-v1-01-20260209.zip` | **produção** |
-| `1.01-prodrest-20261020/` | `esquemas_prod_restrita_20261020.zip` (publicado 20/10/2026 18h10) | **homologação** (produção restrita) |
+| `1.01-prodrest-20261020/` | `esquemas_prod_restrita_20261020.zip` (publicado 20/10/2026 18h10) | homologação até 08/12/2026 |
+| `1.02-20261208/` | `nfse-esquemas_xsd-v1-02-20261208` (NT 009 v1.02) | **homologação** (produção restrita) |
+
+### O que muda no DPS em `1.02-20261208`
+
+Além de tudo do `1.01-prodrest-20261020`: `versao="1.02"` no DPS e no `pedRegEvento`;
+`indDest` (obrigatório) sai de `<IBSCBS>` e vai para `infDPS`, logo após `toma`. Novos
+grupos opcionais que o SDK ainda não emite: `emitRepres`, `verCalcIBSCBS`, `condominios`,
+`vAjusteBCIBSCBSComExt`; em comércio exterior `nDI`/`nRE` viram `nDUIMP`/`nDUE`.
 
 `schemas/diff-1.01-vs-prodrest-20261020.diff` traz a diferença entre os dois
 `1.01` (só `tiposComplexos` e `tiposSimples` mudam; fim de linha ignorado).

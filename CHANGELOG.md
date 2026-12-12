@@ -5,6 +5,18 @@ versionamento conforme [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado
+
+- **Leiaute 1.02 (XSD de 08/12/2026, NT 009 v1.02):** `LeiauteDps::V1_02`, schemas em
+  `docs/schemas/1.02-20261208/`. Mantém as mudanças do schema de 20/10/2026 e:
+  atributo `versao="1.02"` no DPS e no pedido de evento; `indDest` (obrigatório) sai de
+  `<IBSCBS>` e vai para `infDPS`, logo após `toma`. DPS e cancelamento validados no XSD 1.02.
+
+### Alterado
+
+- **Homologação passa a usar `V1_02` por padrão** (antes `V1_01_PRODREST`). Produção segue em `V1_01`.
+  `Config::$leiaute` continua forçando qualquer um dos três.
+
 ## [0.48.2] — 2026-11-23
 
 ### Corrigido

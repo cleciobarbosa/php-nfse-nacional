@@ -73,7 +73,7 @@ final class DpsBuilder
         $dom->formatOutput = false;
 
         $dps = $dom->createElementNS(Config::NFSE_NAMESPACE, 'DPS');
-        $dps->setAttribute('versao', Config::LEIAUTE_VERSAO);
+        $dps->setAttribute('versao', $this->config->leiauteDps()->versao());
         $dom->appendChild($dps);
 
         $infDPS = $this->el($dom, 'infDPS');
@@ -82,9 +82,14 @@ final class DpsBuilder
 
         // Grupos obrigatórios em ordem do XSD. Ordem oficial (V1.00.02):
         //   cabecalho → prest → toma? → interm? → serv → valores → IBSCBS?
+        // No leiaute 1.02 o indDest (obrigatório) vem logo após toma.
         $this->appendCabecalho($infDPS, $identificacao);
         $this->appendPrestador($infDPS, $valores);
         $this->appendTomador($infDPS, $tomador);
+        if ($this->config->leiauteDps()->isV1_02()) {
+            // 0 = o destinatário é o próprio tomador.
+            $infDPS->appendChild($this->el($dom, 'indDest', '0'));
+        }
         if ($intermediario !== null) {
             $this->appendIntermediario($infDPS, $intermediario);
         }
@@ -688,7 +693,10 @@ final class DpsBuilder
         }
         // indDest: 0 = destinatário é o próprio tomador (caso normal);
         // 1 = destinatário é outra pessoa/empresa diferente do tomador.
-        $ibscbs->appendChild($this->el($doc, 'indDest', '0'));
+        if (!$this->config->leiauteDps()->isV1_02()) {
+            // No leiaute 1.02 o indDest saiu de <IBSCBS> (agora em infDPS, após toma).
+            $ibscbs->appendChild($this->el($doc, 'indDest', '0'));
+        }
 
         // valores > trib > gIBSCBS (estrutura mínima)
         $valNode = $this->el($doc, 'valores');
@@ -788,8 +796,10 @@ final class DpsBuilder
         $node = $this->el($doc, 'comExt');
         $node->appendChild($this->el($doc, 'mdPrestacao', (string) $ce->modoPrestacao->value));
         $node->appendChild($this->el($doc, 'vincPrest', (string) $ce->vinculoEntrePartes->value));
+        $v102 = $this->config->leiauteDps()->isV1_02();
         $node->appendChild($this->el($doc, 'tpMoeda', $ce->codigoMoeda));
-        $node->appendChild($this->el($doc, 'vServMoeda',
+        // Leiaute 1.02: vServMoeda vira vFatura (opcional, após nFatura?).
+        $node->appendChild($this->el($doc, $v102 ? 'vFatura' : 'vServMoeda',
             number_format($ce->valorServicoMoeda, 2, '.', ''),
         ));
         $node->appendChild($this->el($doc, 'mecAFComexP', $ce->mecanismoFomentoPrestador->value));
@@ -797,6 +807,12 @@ final class DpsBuilder
         $node->appendChild($this->el($doc, 'movTempBens',
             (string) $ce->movimentacaoTemporariaBens->value,
         ));
+        if ($v102 && ($ce->numeroDeclaracaoImportacao !== null || $ce->numeroRegistroExportacao !== null)) {
+            // No 1.02 DI/RE deram lugar a DUIMP (15) e DUE (14), documentos diferentes.
+            throw new ValidationException([
+                'nDI/nRE não existem no leiaute 1.02 (substituídos por nDUIMP/nDUE, ainda não suportados); use Config::$leiaute = LeiauteDps::V1_01_PRODREST',
+            ]);
+        }
         if ($ce->numeroDeclaracaoImportacao !== null) {
             $node->appendChild($this->el($doc, 'nDI', $ce->numeroDeclaracaoImportacao));
         }

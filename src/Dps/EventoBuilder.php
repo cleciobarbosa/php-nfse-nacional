@@ -55,7 +55,7 @@ final class EventoBuilder
         $dom->formatOutput = false;
 
         $pedReg = $dom->createElementNS(Config::NFSE_NAMESPACE, 'pedRegEvento');
-        $pedReg->setAttribute('versao', Config::LEIAUTE_VERSAO);
+        $pedReg->setAttribute('versao', $this->config->leiauteDps()->versao());
         $dom->appendChild($pedReg);
 
         $infPedReg = $this->el($dom, 'infPedReg');

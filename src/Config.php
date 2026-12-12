@@ -77,9 +77,9 @@ final class Config
         public readonly int $timeoutConexaoSegundos = 30,
         /**
          * Leiaute/XSD do DPS. Default `null` = decide pelo ambiente:
-         * Homologação → `V1_01_PRODREST` (schema de 20/10/2026, o único que a
-         * produção restrita aceita), Produção → `V1_01`. Passe explicitamente
-         * pra virar a produção quando o SEFIN migrar (ou testar o outro).
+         * Homologação → `V1_02` (XSD v1.02 de 08/12/2026, NT 009 v1.02),
+         * Produção → `V1_01`. Passe explicitamente pra virar a produção quando
+         * o SEFIN migrar, ou `V1_01_PRODREST` pra voltar ao schema de 20/10/2026.
          */
         public readonly ?LeiauteDps $leiaute = null,
     ) {

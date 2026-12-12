@@ -70,7 +70,8 @@ final class DpsBuilderTest extends TestCase
         $xpath = new DOMXPath($dom);
         $xpath->registerNamespace('n', 'http://www.sped.fazenda.gov.br/nfse');
 
-        self::assertSame('1.01', $dom->documentElement?->getAttribute('versao'));
+        // Homologação usa o leiaute 1.02 por padrão.
+        self::assertSame('1.02', $dom->documentElement?->getAttribute('versao'));
         self::assertSame(1, $xpath->query('//n:DPS')->length);
         self::assertSame(1, $xpath->query('//n:infDPS')->length);
     }
@@ -382,6 +383,7 @@ final class DpsBuilderTest extends TestCase
             ),
             ambiente: Ambiente::Homologacao,
             incluirIbsCbs: true,
+            leiaute: LeiauteDps::V1_01_PRODREST,
         );
         $servico = new \PhpNfseNacional\DTO\Servico(
             discriminacao: 'Servico de exemplo com tpOper informado',
@@ -1733,7 +1735,7 @@ final class DpsBuilderTest extends TestCase
             comExt: $ce,
         );
 
-        $builder = new DpsBuilder($this->configPadrao());
+        $builder = new DpsBuilder($this->configPadrao(leiaute: LeiauteDps::V1_01_PRODREST));
         $xml = $builder->build(
             new Identificacao(numeroDps: 1),
             $this->tomadorPf(),
@@ -1774,7 +1776,7 @@ final class DpsBuilderTest extends TestCase
         );
 
         $servico = new Servico('Servico exportado', '3550308', comExt: $ce);
-        $builder = new DpsBuilder($this->configPadrao());
+        $builder = new DpsBuilder($this->configPadrao(leiaute: LeiauteDps::V1_01_PRODREST));
         $xml = $builder->build(
             new Identificacao(numeroDps: 1),
             $this->tomadorPf(),
@@ -2202,7 +2204,7 @@ final class DpsBuilderTest extends TestCase
     public function test_leiaute_padrao_por_ambiente(): void
     {
         $prest = $this->configPadrao()->prestador;
-        self::assertSame(LeiauteDps::V1_01_PRODREST, (new Config($prest, Ambiente::Homologacao))->leiauteDps());
+        self::assertSame(LeiauteDps::V1_02, (new Config($prest, Ambiente::Homologacao))->leiauteDps());
         self::assertSame(LeiauteDps::V1_01, (new Config($prest, Ambiente::Producao))->leiauteDps());
         self::assertSame(
             LeiauteDps::V1_01_PRODREST,
@@ -2219,6 +2221,8 @@ final class DpsBuilderTest extends TestCase
             'produção, com IBS/CBS' => [LeiauteDps::V1_01, '1.01', 'DPS_v1.01.xsd', true],
             'prod. restrita, sem IBS/CBS' => [LeiauteDps::V1_01_PRODREST, '1.01-prodrest-20261020', 'DPS_v1.01.xsd', false],
             'prod. restrita, com IBS/CBS' => [LeiauteDps::V1_01_PRODREST, '1.01-prodrest-20261020', 'DPS_v1.01.xsd', true],
+            '1.02, sem IBS/CBS' => [LeiauteDps::V1_02, '1.02-20261208', 'DPS_v1.02.xsd', false],
+            '1.02, com IBS/CBS' => [LeiauteDps::V1_02, '1.02-20261208', 'DPS_v1.02.xsd', true],
         ];
     }
 
@@ -2234,10 +2238,11 @@ final class DpsBuilderTest extends TestCase
     /** Nota com redução (ex.: cartório): vDR nos dois leiautes valida no XSD de cada um. */
     public function test_reducao_vdr_valida_no_xsd_dos_dois_leiautes(): void
     {
-        foreach ([[LeiauteDps::V1_01, '1.01', '//n:vDedRed/n:vDR'], [LeiauteDps::V1_01_PRODREST, '1.01-prodrest-20261020', '//n:vAjusteBC/n:vAjusteBCISSQN']] as [$l, $pasta, $path]) {
+        foreach ([[LeiauteDps::V1_01, '1.01', '//n:vDedRed/n:vDR'], [LeiauteDps::V1_01_PRODREST, '1.01-prodrest-20261020', '//n:vAjusteBC/n:vAjusteBCISSQN'], [LeiauteDps::V1_02, '1.02-20261208', '//n:vAjusteBC/n:vAjusteBCISSQN']] as [$l, $pasta, $path]) {
             $config = $this->configPadrao(leiaute: $l);
             $xml = $this->xmlDps($config, new Valores(77.11, 23.15, 4.00));
-            self::assertSame([], $this->errosXsd($xml, $pasta, 'DPS_v1.01.xsd'), $pasta);
+            $xsd = $l === LeiauteDps::V1_02 ? 'DPS_v1.02.xsd' : 'DPS_v1.01.xsd';
+            self::assertSame([], $this->errosXsd($xml, $pasta, $xsd), $pasta);
             $dom = new DOMDocument();
             $dom->loadXML($xml);
             $xp = new DOMXPath($dom);
@@ -2333,5 +2338,71 @@ final class DpsBuilderTest extends TestCase
         $this->expectException(\PhpNfseNacional\Exceptions\ValidationException::class);
         $this->expectExceptionMessage('Dedução por documentos indisponível');
         $this->xmlDps($this->configPadrao(leiaute: LeiauteDps::V1_01_PRODREST), $valores);
+    }
+
+    public function test_leiaute_1_02_versao_e_indDest_em_infDPS(): void
+    {
+        $base = $this->configPadrao()->prestador;
+        $config = new Config($base, Ambiente::Homologacao, incluirIbsCbs: true, leiaute: LeiauteDps::V1_02);
+        $dom = new DOMDocument();
+        $dom->loadXML($this->xmlDps($config));
+        $xp = new DOMXPath($dom);
+        $xp->registerNamespace('n', 'http://www.sped.fazenda.gov.br/nfse');
+
+        self::assertSame('1.02', $dom->documentElement?->getAttribute('versao'));
+        // indDest logo após toma, e não mais dentro de <IBSCBS>
+        self::assertSame('indDest', $xp->query('//n:infDPS/n:toma/following-sibling::*[1]')->item(0)?->localName);
+        self::assertSame('0', $xp->query('//n:infDPS/n:indDest')->item(0)?->textContent);
+        self::assertSame(0, $xp->query('//n:IBSCBS/n:indDest')->length);
+    }
+
+    public function test_leiaute_1_02_nao_valida_no_xsd_1_01_e_vice_versa(): void
+    {
+        $v102 = $this->xmlDps($this->configPadrao(leiaute: LeiauteDps::V1_02));
+        $prodrest = $this->xmlDps($this->configPadrao(leiaute: LeiauteDps::V1_01_PRODREST));
+
+        self::assertNotSame([], $this->errosXsd($v102, '1.01-prodrest-20261020', 'DPS_v1.01.xsd'));
+        self::assertNotSame([], $this->errosXsd($prodrest, '1.02-20261208', 'DPS_v1.02.xsd'));
+    }
+
+    private function comExt(?string $nDI = null): \PhpNfseNacional\DTO\ComercioExterior
+    {
+        return new \PhpNfseNacional\DTO\ComercioExterior(
+            modoPrestacao: \PhpNfseNacional\Enums\ModoPrestacao::ConsumoNoExterior,
+            vinculoEntrePartes: \PhpNfseNacional\Enums\VinculoEntrePartes::SemVinculo,
+            codigoMoeda: '220',
+            valorServicoMoeda: 200.50,
+            mecanismoFomentoPrestador: \PhpNfseNacional\Enums\MecanismoFomentoPrestador::Nenhum,
+            mecanismoFomentoTomador: \PhpNfseNacional\Enums\MecanismoFomentoTomador::Nenhum,
+            movimentacaoTemporariaBens: \PhpNfseNacional\Enums\MovimentacaoTemporariaBens::Nao,
+            numeroDeclaracaoImportacao: $nDI,
+        );
+    }
+
+    public function test_leiaute_1_02_comExt_usa_vFatura_e_valida_no_xsd(): void
+    {
+        $xml = (new DpsBuilder($this->configPadrao(leiaute: LeiauteDps::V1_02)))->build(
+            new Identificacao(numeroDps: 1),
+            $this->tomadorPf(),
+            new Servico('Serviço exportado', '3550308', cTribNac: '250501', cNBS: '115090000', comExt: $this->comExt()),
+            new Valores(100.00, 0.00, 4.00),
+        );
+
+        self::assertStringContainsString('<vFatura>200.50</vFatura>', $xml);
+        self::assertStringNotContainsString('<vServMoeda>', $xml);
+        self::assertSame([], $this->errosXsd($xml, '1.02-20261208', 'DPS_v1.02.xsd'));
+    }
+
+    public function test_leiaute_1_02_recusa_nDI_que_nao_existe_mais(): void
+    {
+        $this->expectException(\PhpNfseNacional\Exceptions\ValidationException::class);
+        $this->expectExceptionMessage('nDUIMP');
+
+        (new DpsBuilder($this->configPadrao(leiaute: LeiauteDps::V1_02)))->build(
+            new Identificacao(numeroDps: 1),
+            $this->tomadorPf(),
+            new Servico('Serviço exportado', '3550308', comExt: $this->comExt('DI-12345')),
+            new Valores(100.00, 0.00, 4.00),
+        );
     }
 }
