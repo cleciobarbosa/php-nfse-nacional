@@ -2405,4 +2405,18 @@ final class DpsBuilderTest extends TestCase
             new Valores(100.00, 0.00, 4.00),
         );
     }
+
+    public function test_leiaute_1_01_com_indDest_em_infDPS(): void
+    {
+        $base = $this->configPadrao()->prestador;
+        $config = new Config($base, Ambiente::Homologacao, incluirIbsCbs: true, leiaute: LeiauteDps::V1_01_INDDEST_INFDPS);
+        $dom = new DOMDocument();
+        $dom->loadXML($this->xmlDps($config));
+        $xp = new DOMXPath($dom);
+        $xp->registerNamespace('n', 'http://www.sped.fazenda.gov.br/nfse');
+
+        self::assertSame('1.01', $dom->documentElement?->getAttribute('versao'));
+        self::assertSame('indDest', $xp->query('//n:infDPS/n:toma/following-sibling::*[1]')->item(0)?->localName);
+        self::assertSame(0, $xp->query('//n:IBSCBS/n:indDest')->length);
+    }
 }
