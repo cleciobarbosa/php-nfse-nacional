@@ -6,6 +6,7 @@ namespace PhpNfseNacional\Tests\Unit\Sefin;
 
 use PhpNfseNacional\DTO\EndpointPersonalizado;
 use PhpNfseNacional\Enums\Ambiente;
+use PhpNfseNacional\Enums\LeiauteDps;
 use PhpNfseNacional\Sefin\SefinEndpoints;
 use PHPUnit\Framework\TestCase;
 
@@ -23,6 +24,26 @@ final class SefinEndpointsTest extends TestCase
         $ep = new SefinEndpoints(Ambiente::Producao);
         self::assertStringContainsString('sefin.nfse.gov.br', $ep->baseUrl());
         self::assertStringContainsString('adn.nfse.gov.br', $ep->adnBaseUrl());
+    }
+
+    public function test_producao_com_leiaute_1_02_usa_a_sefin_v2(): void
+    {
+        $ep = new SefinEndpoints(Ambiente::Producao, null, LeiauteDps::V1_02);
+        self::assertSame('https://sefin.nfse.gov.br/v2/nfse', $ep->enviarDps());
+        self::assertSame('https://sefin.nfse.gov.br/v2/dps/123', $ep->consultarDpsPorChave('123'));
+        self::assertSame('https://adn.nfse.gov.br', $ep->adnBaseUrl());
+    }
+
+    public function test_producao_com_leiaute_1_01_segue_no_endereco_atual(): void
+    {
+        $ep = new SefinEndpoints(Ambiente::Producao, null, LeiauteDps::V1_01);
+        self::assertSame('https://sefin.nfse.gov.br/sefinnacional/nfse', $ep->enviarDps());
+    }
+
+    public function test_homologacao_com_leiaute_1_02_segue_no_endereco_atual(): void
+    {
+        $ep = new SefinEndpoints(Ambiente::Homologacao, null, LeiauteDps::V1_02);
+        self::assertSame('https://sefin.producaorestrita.nfse.gov.br/SefinNacional/nfse', $ep->enviarDps());
     }
 
     public function test_enviarDps_path_correto(): void

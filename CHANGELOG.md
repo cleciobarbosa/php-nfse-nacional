@@ -11,6 +11,10 @@ versionamento conforme [SemVer](https://semver.org/lang/pt-BR/).
   `docs/schemas/1.02-20261208/`. Mantém as mudanças do schema de 20/10/2026 e:
   atributo `versao="1.02"` no DPS e no pedido de evento; `indDest` (obrigatório) sai de
   `<IBSCBS>` e vai para `infDPS`, logo após `toma`. DPS e cancelamento validados no XSD 1.02.
+- **Produção com leiaute 1.02 usa a Sefin Nacional v2** (`https://sefin.nfse.gov.br/v2`,
+  mesmas rotas). O endereço atual de produção segue só com a 1.01 na transição e recusa
+  `versao="1.02"` com "Falha no esquema XML do DF-e" (TVerNFSe). Produção Restrita e ADN
+  não mudam. `SefinEndpoints` recebe o leiaute (opcional).
 
 ### Alterado
 
