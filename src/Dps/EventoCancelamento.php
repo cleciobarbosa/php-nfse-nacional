@@ -25,9 +25,9 @@ final class EventoCancelamento implements EventoNfse
     ) {
         $errors = [];
 
-        $chaveLimpa = preg_replace('/\D/', '', $chaveAcesso) ?? '';
+        $chaveLimpa = \PhpNfseNacional\Support\ChaveAcesso::normalizar($chaveAcesso);
         if (strlen($chaveLimpa) !== 50) {
-            $errors[] = "Chave de acesso inválida: esperado 50 dígitos (recebeu '{$chaveAcesso}')";
+            $errors[] = "Chave de acesso inválida: esperado 50 caracteres (dígitos e letras; recebeu '{$chaveAcesso}')";
         }
         $this->chaveAcesso = $chaveLimpa;
 

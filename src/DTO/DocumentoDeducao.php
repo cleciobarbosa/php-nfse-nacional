@@ -55,7 +55,7 @@ final class DocumentoDeducao
         if (count($refs) > 1) {
             $errors[] = 'Informe apenas UM identificador (chaveNfse XOR chaveNfe XOR numeroDocumento)';
         }
-        if ($chaveNfse !== null && !preg_match('/^\d{50}$/', $chaveNfse)) {
+        if ($chaveNfse !== null && !preg_match('/^[0-9A-Z]{50}$/', $chaveNfse)) {
             $errors[] = 'chaveNfse inválida (esperado 50 dígitos)';
         }
         if ($chaveNfe !== null && !preg_match('/^\d{44}$/', $chaveNfe)) {

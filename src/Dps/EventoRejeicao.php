@@ -38,9 +38,9 @@ final class EventoRejeicao implements EventoNfse
     ) {
         $errors = [];
 
-        $clean = preg_replace('/\D/', '', $chaveAcesso) ?? '';
+        $clean = \PhpNfseNacional\Support\ChaveAcesso::normalizar($chaveAcesso);
         if (strlen($clean) !== 50) {
-            $errors[] = "Chave de acesso inválida: esperado 50 dígitos (recebeu '{$chaveAcesso}')";
+            $errors[] = "Chave de acesso inválida: esperado 50 caracteres (dígitos e letras; recebeu '{$chaveAcesso}')";
         }
         $this->chaveAcesso = $clean;
 

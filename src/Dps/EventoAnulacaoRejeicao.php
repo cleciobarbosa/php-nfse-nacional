@@ -47,9 +47,9 @@ final class EventoAnulacaoRejeicao implements EventoNfse
     ) {
         $errors = [];
 
-        $clean = preg_replace('/\D/', '', $chaveAcesso) ?? '';
+        $clean = \PhpNfseNacional\Support\ChaveAcesso::normalizar($chaveAcesso);
         if (strlen($clean) !== 50) {
-            $errors[] = "Chave de acesso inválida: esperado 50 dígitos (recebeu '{$chaveAcesso}')";
+            $errors[] = "Chave de acesso inválida: esperado 50 caracteres (dígitos e letras; recebeu '{$chaveAcesso}')";
         }
         $this->chaveAcesso = $clean;
 
@@ -66,11 +66,11 @@ final class EventoAnulacaoRejeicao implements EventoNfse
         // O SDK aceita ambos os formatos no input e converte internamente
         // pro formato esperado pelo XSD.
         $idLimpo = trim($idEvManifRej);
-        if (preg_match('/^PRE(\d{56})$/', $idLimpo, $m)) {
+        if (preg_match('/^PRE([0-9A-Z]{50}\d{6})$/', $idLimpo, $m)) {
             // Veio no formato `PRE` + 56 dígitos — adiciona nSeqEvento=001
             $idLimpo = $m[1] . '001';
         }
-        if (!preg_match('/^\d{59}$/', $idLimpo)) {
+        if (!preg_match('/^[0-9A-Z]{50}\d{9}$/', $idLimpo)) {
             $errors[] = "idEvManifRej inválido: esperado 59 dígitos puros (chave50+tipoEvento6+nSeq3) ou prefixo PRE+56 dígitos. Recebido: '{$idEvManifRej}'";
         }
         $this->idEvManifRej = $idLimpo;

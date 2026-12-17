@@ -443,7 +443,7 @@ final class DanfseLayout
         if ($chave === null) {
             return '-';
         }
-        $d = preg_replace('/\D/', '', $chave) ?? '';
+        $d = \PhpNfseNacional\Support\ChaveAcesso::normalizar($chave);
         return $d !== '' ? $d : '-';
     }
 

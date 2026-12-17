@@ -43,15 +43,15 @@ final class EventoSubstituicao implements EventoNfse
     ) {
         $errors = [];
 
-        $orig = preg_replace('/\D/', '', $chaveAcesso) ?? '';
+        $orig = \PhpNfseNacional\Support\ChaveAcesso::normalizar($chaveAcesso);
         if (strlen($orig) !== 50) {
-            $errors[] = "Chave da NFS-e original inválida: esperado 50 dígitos (recebeu '{$chaveAcesso}')";
+            $errors[] = "Chave da NFS-e original inválida: esperado 50 caracteres (dígitos e letras; recebeu '{$chaveAcesso}')";
         }
         $this->chaveAcesso = $orig;
 
-        $subst = preg_replace('/\D/', '', $chaveSubstituta) ?? '';
+        $subst = \PhpNfseNacional\Support\ChaveAcesso::normalizar($chaveSubstituta);
         if (strlen($subst) !== 50) {
-            $errors[] = "Chave da NFS-e substituidora inválida: esperado 50 dígitos (recebeu '{$chaveSubstituta}')";
+            $errors[] = "Chave da NFS-e substituidora inválida: esperado 50 caracteres (dígitos e letras; recebeu '{$chaveSubstituta}')";
         }
         if ($orig === $subst && $orig !== '') {
             $errors[] = 'Chave substituidora não pode ser igual à chave original';

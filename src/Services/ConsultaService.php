@@ -63,10 +63,10 @@ final class ConsultaService
 
     private function validarChave(string $chave): void
     {
-        $clean = preg_replace('/\D/', '', $chave) ?? '';
+        $clean = \PhpNfseNacional\Support\ChaveAcesso::normalizar($chave);
         if (strlen($clean) !== 50) {
             throw new ValidationException(
-                ["Chave de acesso inválida: esperado 50 dígitos (recebeu {$clean})"],
+                ["Chave de acesso inválida: esperado 50 caracteres (dígitos e letras; recebeu {$clean})"],
                 'Consulta NFS-e',
             );
         }

@@ -5,6 +5,12 @@ versionamento conforme [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Corrigido
+
+- **Chave de acesso alfanumérica:** desde o leiaute 1.02 o ADN gera chaves de 50 caracteres com
+  letras maiúsculas no final. Download do XML/DANFSe, consultas, eventos e o DANFSe aceitam
+  `[0-9A-Z]{50}` (`Support\ChaveAcesso`); antes as letras eram descartadas e a chave recusada.
+
 ### Adicionado
 
 - **Leiaute 1.02 (XSD de 08/12/2026, NT 009 v1.02):** `LeiauteDps::V1_02`, schemas em
